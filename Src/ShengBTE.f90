@@ -256,7 +256,14 @@ program ShengBTE
 
 
 
-
+  write(aux,"(I0)") Nbands
+  if(myid.eq.0) then
+     open(1,file="BTE.omega",status="replace")
+     do ll=1,Nlist
+        write(1,"("//trim(adjustl(aux))//"E20.10)") energy(list(ll),:)
+     end do
+     close(1)
+  end if
   !!!!!!!!!!!!!!!!!! TARGET MODE EXECUTION !!!!!!!!!!!!!!!!!!!(AUTHOR: LORENZO FRANCESCHETTI) !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
    if (run_target_mode) then
    ! Load the 3rd-IFCs from FORCE_CONSTANTS_3RD.
@@ -395,14 +402,7 @@ program ShengBTE
         end do
      end do
   end if
-  write(aux,"(I0)") Nbands
-  if(myid.eq.0) then
-     open(1,file="BTE.omega",status="replace")
-     do ll=1,Nlist
-        write(1,"("//trim(adjustl(aux))//"E20.10)") energy(list(ll),:)
-     end do
-     close(1)
-  end if
+
 
   ! Compute the normalized boundary scattering rates.
   allocate(tau_b(Nbands,Nlist))
