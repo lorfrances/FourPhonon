@@ -252,18 +252,30 @@ program ShengBTE
      end if
   end if
   call eigenDM(energy,eigenvect,velocity)
-  if(myid.eq.0)write(*,*) "Info: spectrum calculation finished"
+   if (myid.eq.0) then
+      write(*,*) "Info: spectrum calculation finished"
+      write(*,*) "Info: writing BTE.omega"
+
+      open(newunit=target_unit, file="BTE.omega", &
+            status="replace", action="write", iostat=ios)
+
+      if (ios.ne.0) then
+         write(*,*) "Error opening BTE.omega, iostat=", ios
+         call MPI_ABORT(MPI_COMM_WORLD, 1, ierr)
+      end if
+
+      do ll=1,Nlist
+         write(target_unit,'(*(ES24.16,1X))') energy(List(ll),:)
+      end do
+
+      close(target_unit)
+
+      write(*,*) "Info: BTE.omega written"
+   end if
 
 
 
-  write(aux,"(I0)") Nbands
-  if(myid.eq.0) then
-     open(1,file="BTE.omega",status="replace")
-     do ll=1,Nlist
-        write(1,"("//trim(adjustl(aux))//"E20.10)") energy(list(ll),:)
-     end do
-     close(1)
-  end if
+
   !!!!!!!!!!!!!!!!!! TARGET MODE EXECUTION !!!!!!!!!!!!!!!!!!!(AUTHOR: LORENZO FRANCESCHETTI) !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
    if (run_target_mode) then
    ! Load the 3rd-IFCs from FORCE_CONSTANTS_3RD.
@@ -402,7 +414,14 @@ program ShengBTE
         end do
      end do
   end if
-
+  write(aux,"(I0)") Nbands
+  if(myid.eq.0) then
+     open(1,file="BTE.omega",status="replace")
+     do ll=1,Nlist
+        write(1,"("//trim(adjustl(aux))//"E20.10)") energy(list(ll),:)
+     end do
+     close(1)
+  end if
 
   ! Compute the normalized boundary scattering rates.
   allocate(tau_b(Nbands,Nlist))
