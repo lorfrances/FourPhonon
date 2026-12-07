@@ -635,7 +635,7 @@ module processes
      real(kind=8) :: fBEprime,fBEdprime
      real(kind=8) ::  omega,omegap,omegadp
      real(kind=8) :: realqprime(3),realqdprime(3)
-     real(kind=8) :: qprime_folded, qdprime_folded(3)
+     real(kind=8) :: qprime_folded(3), qdprime_folded(3)
      real(kind=8) :: WP3
      real(kind=8) :: delta_function, qp_radial, qdp_radial, rate_coeff
      complex(kind=8) :: Vp
