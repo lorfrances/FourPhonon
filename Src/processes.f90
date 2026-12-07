@@ -635,9 +635,9 @@ module processes
      real(kind=8) :: fBEprime,fBEdprime
      real(kind=8) ::  omega,omegap,omegadp
      real(kind=8) :: realqprime(3),realqdprime(3)
-     real(kind=8) :: qdprime_folded(3)
+     real(kind=8) :: qprime_folded, qdprime_folded(3)
      real(kind=8) :: WP3
-     real(kind=8) :: delta_function, qdp_radial, rate_coeff
+     real(kind=8) :: delta_function, qp_radial, qdp_radial, rate_coeff
      complex(kind=8) :: Vp
  
      do ii=0,Ngrid(1)-1        ! G1 direction
@@ -658,6 +658,8 @@ module processes
            do ii=1,nptk
               qprime=IJK(:,ii)
               realqprime=matmul(rlattvec,qprime/dble(ngrid))
+              call ws_cell(qprime, qprime_folded)
+              qp_radial = norm2(qprime_folded)
               omegap=energy(ii,j)
               fBEprime=1.d0/(exp(hbar*omegap/Kb/T)-1.D0)
               !--------BEGIN emission process-----------
@@ -689,7 +691,7 @@ module processes
                        Gamma_minus(N_minus_count)=Gamma_minus(N_minus_count)*5.60626442*1.d8/nptk
                        
                        if (Indof2ndPhonon_minus(N_minus_count).le.Indof3rdPhonon_minus(N_minus_count)) then
-                           write(file_minus,'(*(g0,1X))') mm, i, j, k, ii, ss, omega, omegap, omegadp, qdprime_folded,qdp_radial,rate_coeff,Gamma_minus(N_minus_count)
+                           write(file_minus,'(*(g0,1X))') mm, i, j, k, ii, ss, omega, omegap, omegadp, qdprime_folded,qp_radial, qdp_radial,rate_coeff,Gamma_minus(N_minus_count)
                        end if
                      end if
                  end if

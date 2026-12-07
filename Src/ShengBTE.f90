@@ -329,7 +329,7 @@ program ShengBTE
          write(file_minus,'(A)') &
             'target_mm branch0 branch1 branch2 q_ii q_ss ' // &
             'omega0 omega1 omega2 ' // &
-            'q1 q2 q3 qdp_radial C_pp gamma_raw'
+            'q1 q2 q3 qp_radial qdp_radial C_pp gamma_raw'
          !!!!!!!!!!!!!!!!!!!!!!!
 
          do target_idx=1,target_count
