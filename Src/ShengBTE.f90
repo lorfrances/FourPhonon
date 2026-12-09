@@ -100,7 +100,7 @@ program ShengBTE
   real(kind=8),allocatable :: Pspace_minus_total(:,:)
   real(kind=8),allocatable :: ffunc(:,:),radnw_range(:),v_or(:,:),F_or(:,:)
   real(kind=8),allocatable :: kappa_or(:),kappa_wires(:,:),kappa_wires_reduce(:,:)
-
+  real(kind=8),allocatable :: q_folded(3)
   integer(kind=4) :: iorient,ierr,REQUIRED,PROVIDED
   character(len=4) :: aux,aux2
   character(len=1024) :: path
@@ -231,6 +231,12 @@ program ShengBTE
      open(1,file="BTE.qpoints",status="replace")
      do ll=1,Nlist
         write(1,"(I9,x,I9,x,I9,x,3(E20.10,x))") ll, List(ll),Nequi(ll),q0_reduced(List(ll),:)
+     end do
+     close(1)
+     open(1,file="BTE.qpoints_BZ",status="replace")
+     do ll=1,Nlist
+        call ws_cell(IJK(:,List(ll)), q_folded)
+        write(1,"(I9,x,I9,x,I9,x,3(E20.10,x))") ll, List(ll), Nequi(ll), q_folded
      end do
      close(1)
      open(1,file="BTE.qpoints_full",status="replace")
