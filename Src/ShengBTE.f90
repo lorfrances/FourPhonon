@@ -100,7 +100,7 @@ program ShengBTE
   real(kind=8),allocatable :: Pspace_minus_total(:,:)
   real(kind=8),allocatable :: ffunc(:,:),radnw_range(:),v_or(:,:),F_or(:,:)
   real(kind=8),allocatable :: kappa_or(:),kappa_wires(:,:),kappa_wires_reduce(:,:)
-  real(kind=8),allocatable :: q_folded(3)
+  real(kind=8) :: q_folded(3)
   integer(kind=4) :: iorient,ierr,REQUIRED,PROVIDED
   character(len=4) :: aux,aux2
   character(len=1024) :: path
