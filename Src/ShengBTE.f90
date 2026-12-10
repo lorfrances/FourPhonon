@@ -109,7 +109,8 @@ program ShengBTE
   character(len=128) :: filename_plus, filename_minus
   integer(kind=4) :: file_plus,file_minus,file_plusplus,file_plusminus,file_minusminus ! initialize file handles
   integer(kind=4) :: target_count, target_idx, target_unit, target_value,ios
-  integer(kind=4),allocatable :: target_modes(:)
+  integer(kind=4),allocatable :: target_gp_list(:), target_branch_list(:)
+  integer(kind=4) :: target_gp, target_branch
   real(kind=8) :: dnrm2
 
    ! MPI time
@@ -288,27 +289,26 @@ program ShengBTE
    write(*,*)  "Loading 3rd-order force constants"
    call read3fc(Ntri,Phi,R_j,R_k,Index_i,Index_j,Index_k)
 
-   ! Load the 4th-IFCs from FORCE_CONSTANTS_4TH.
-   if (four_phonon) then
-      write(*,*) "Loading 4th-order force constants"
-      call read4fc(Ntri_4fc,Psi,R_s,R_t,R_u,Index_r,Index_s,Index_t,Index_u)
-   end if
    
    open(newunit=target_unit,file="TARGET_MODES", &
      status="old",action="read")
    target_count = 0
    do 
-      read(target_unit,*,iostat=ios) target_value
+      read(target_unit,*,iostat=ios) target_gp, target_branch
       if (ios<0) exit  ! End of file
       if (ios>0) error stop "Invalid entry in TARGET_MODES"
 
       target_count = target_count + 1
    end do
-   allocate(target_modes(target_count))
+   allocate(target_gp_list(target_count), target_branch_list(target_count))
    rewind(target_unit)
    do target_idx=1,target_count
-      read(target_unit,*) target_modes(target_idx)
+      read(target_unit,*,iostat=ios) &
+         target_gp_list(target_idx),target_branch_list(target_idx)
+
+      if (ios.ne.0) error stop "Error rereading TARGET_MODES_FULL"
    end do
+
    close(target_unit)
 
    do Tcounter=1,CEILING((T_max-T_min)/T_step)+1
@@ -328,34 +328,30 @@ program ShengBTE
          open(newunit=file_minus, file=trim(filename_minus),status="replace",action="write")
 
          write(file_plus,'(A)') &
-            'target_mm branch0 branch1 branch2 q_ii q_ss ' // &
+            'target_gp branch0 branch1 branch2 q_ii q_ss ' // &
             'omega0 omega1 omega2 ' // &
             'q1 q2 q3 qdp_radial C_pp gamma_raw'
 
          write(file_minus,'(A)') &
-            'target_mm branch0 branch1 branch2 q_ii q_ss ' // &
+            'target_gp branch0 branch1 branch2 q_ii q_ss ' // &
             'omega0 omega1 omega2 ' // &
             'q1 q2 q3 qp_radial qdp_radial C_pp gamma_raw'
          !!!!!!!!!!!!!!!!!!!!!!!
 
          do target_idx=1,target_count
-            target_mm = target_modes(target_idx)
+               target_gp=target_gp_list(target_idx)
+               target_branch = target_branch_list(target_idx)
                print *, "Info: Temperature=",T
-               print *, "Running target mode", target_mm         
+               print *, "Running target grid point=", target_gp
+               print *, "Running target branch=", target_branch  
                
-               call target_mode_3ph(NList, List, &
+               call target_mode_3ph(target_gp, target_branch, NList, List, &
                               energy,velocity,eigenvect,IJK, &
                               Ntri,Phi,R_j,R_k,Index_i,Index_j,Index_k,file_plus,file_minus)
                
                write(*,*) "Third-order calculation completed!"
                write(*,*) "::::::::::::::::::::::::::::::::::"
 
-               if (four_phonon) then
-                  write(*,*) "Beginning fourth-order calculation"
-                  call target_mode_4ph(NList, List, &
-                              energy,velocity,eigenvect,IJK, &
-                              Ntri_4fc,Psi,R_s,R_t,R_u,Index_r,Index_s,Index_t,Index_u,file_plusplus,file_plusminus,file_minus)
-               end if
 
          enddo
          close(file_plus)
