@@ -539,7 +539,7 @@ module processes
      integer(kind=4) :: q(3),qprime(3),qdprime(3),i,j,k
      integer(kind=4) :: Index_N(0:(Ngrid(1)-1),0:(Ngrid(2)-1),0:(Ngrid(3)-1))
      integer(kind=4) :: ii,jj,kk,ll,ss
-     real(kind=8) :: sigma
+     real(kind=8) :: sigma, sigma_a, sigma_b
      real(kind=8) :: omega,omegap,omegadp
  
      do ii=0,Ngrid(1)-1        ! G1 direction
@@ -566,10 +566,13 @@ module processes
                  ss=Index_N(qdprime(1),qdprime(2),qdprime(3))
                  omegadp=energy(ss,k)
                  if ((omegap.ne.0).and.(omegadp.ne.0)) then
-                    sigma=scalebroad*base_sigma(&
-                         velocity(ii,j,:)-&
-                         velocity(ss,k,:))
-                    if(abs(omega+omegap-omegadp).le.(2.d0*sigma)) then
+                  sigma_a = scalebroad * base_sigma( &
+                     velocity(ii,j,:) - velocity(ss,k,:))
+                  sigma_b = scalebroad * base_sigma( &
+                     velocity(target_gp,i,:) - velocity(ss,k,:))
+                     sigma = max(sigma_a,sigma_b)
+                    if((abs(omega+omegap-omegadp).le.(2.d0*sigma_a)).or.&
+                    (abs(omega+omegap-omegadp).le.(2.d0*sigma_b))) then
                        N_plus=N_plus+1
                        P_plus=P_plus+&
                             exp(-(omega+omegap-omegadp)**2/(sigma**2))/&
@@ -657,7 +660,7 @@ module processes
      integer(kind=4) :: q(3),qprime(3),qdprime(3),i,j,k,N_plus_count
      integer(kind=4) :: Index_N(0:(Ngrid(1)-1),0:(Ngrid(2)-1),0:(Ngrid(3)-1))
      integer(kind=4) :: ii,jj,kk,ll,ss
-     real(kind=8) :: sigma
+     real(kind=8) :: sigma_a, sigma_b, sigma
      real(kind=8) :: fBEprime,fBEdprime
      real(kind=8) :: omega,omegap,omegadp
      real(kind=8) :: realqprime(3),realqdprime(3)
@@ -699,10 +702,13 @@ module processes
                  ss=Index_N(qdprime(1),qdprime(2),qdprime(3))
                  omegadp=energy(ss,k)
                  if ((omegap.ne.0).and.(omegadp.ne.0)) then
-                    sigma=scalebroad*base_sigma(&
-                         velocity(ii,j,:)-&
-                         velocity(ss,k,:))
-                    if(abs(omega+omegap-omegadp).le.(2.d0*sigma)) then
+                  sigma_a = scalebroad * base_sigma( &
+                     velocity(ii,j,:) - velocity(ss,k,:))
+                  sigma_b = scalebroad * base_sigma( &
+                     velocity(target_gp,i,:) - velocity(ss,k,:))
+                     sigma = max(sigma_a,sigma_b)
+                    if((abs(omega+omegap-omegadp).le.(2.d0*sigma_a)).or.&
+                    (abs(omega+omegap-omegadp).le.(2.d0*sigma_b))) then
                        N_plus_count=N_plus_count+1
                        Indof2ndPhonon_plus(N_plus_count)=(ii-1)*Nbands+j
                        Indof3rdPhonon_plus(N_plus_count)=(ss-1)*Nbands+k
