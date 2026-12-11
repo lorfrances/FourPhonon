@@ -110,7 +110,7 @@ program ShengBTE
   integer(kind=4) :: file_plus,file_minus,file_plusplus,file_plusminus,file_minusminus ! initialize file handles
   integer(kind=4) :: target_count, target_idx, target_unit, target_value,ios
   integer(kind=4),allocatable :: target_gp_list(:), target_branch_list(:)
-  integer(kind=4) :: target_gp, target_branch
+  integer(kind=4) :: target_gp, target_branch, ggpp
   real(kind=8) :: dnrm2
 
    ! MPI time
@@ -263,21 +263,22 @@ program ShengBTE
       write(*,*) "Info: spectrum calculation finished"
       write(*,*) "Info: writing BTE.omega"
 
-      open(newunit=target_unit, file="BTE.omega", &
+      open(1, file="BTE.omega", &
             status="replace", action="write", iostat=ios)
-
-      if (ios.ne.0) then
-         write(*,*) "Error opening BTE.omega, iostat=", ios
-         call MPI_ABORT(MPI_COMM_WORLD, 1, ierr)
-      end if
-
       do ll=1,Nlist
-         write(target_unit,'(*(ES24.16,1X))') energy(List(ll),:)
+         write(1,'(*(ES24.16,1X))') energy(List(ll),:)
       end do
-
-      close(target_unit)
-
+      close(1)
       write(*,*) "Info: BTE.omega written"
+
+      open(1, file="BTE.omega_full", &
+            status="replace", action="write", iostat=ios)
+      do ggpp=1,nptk
+         write(1,'(*(ES24.16,1X))') energy(ggpp,:)
+      end do
+      close(1)
+      write(*,*) "Info: BTE.omega_full written"
+
    end if
 
 
